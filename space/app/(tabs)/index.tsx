@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -65,11 +65,14 @@ export default function PerformanceScreen() {
 
   const isLive = !!scene && scene.id === activeSceneId;
   const isBusy = status === 'fading-in' || status === 'fading-out' || status === 'crossfading';
+  const keepAwakeActiveRef = useRef(false);
 
   useEffect(() => {
     if (keepAwakePref && status !== 'idle') {
+      keepAwakeActiveRef.current = true;
       KeepAwake.activateKeepAwakeAsync('space-performance');
-    } else {
+    } else if (keepAwakeActiveRef.current) {
+      keepAwakeActiveRef.current = false;
       KeepAwake.deactivateKeepAwake('space-performance');
     }
   }, [keepAwakePref, status]);
